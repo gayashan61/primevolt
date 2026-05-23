@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+<head><script data-od-sandbox-shim>(function(){
+  function makeStore(){
+    var data = {};
+    var api = {
+      getItem: function(k){ return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; },
+      setItem: function(k, v){ data[k] = String(v); },
+      removeItem: function(k){ delete data[k]; },
+      clear: function(){ data = {}; },
+      key: function(i){ return Object.keys(data)[i] || null; }
+    };
+    Object.defineProperty(api, 'length', { get: function(){ return Object.keys(data).length; } });
+    return api;
+  }
+  function tryShim(name){
+    var works = false;
+    try { works = !!window[name] && typeof window[name].getItem === 'function'; void window[name].length; }
+    catch (_) { works = false; }
+    if (works) return;
+    try { Object.defineProperty(window, name, { configurable: true, value: makeStore() }); }
+    catch (_) { try { window[name] = makeStore(); } catch (__) {} }
+  }
+  tryShim('localStorage');
+  tryShim('sessionStorage');
+})();</script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prime Volt — A-Grade Electricians, Melbourne Metro. 24/7.</title>
+<meta name="description" content="Prime Volt: licensed A-grade electricians serving Melbourne metro. Emergency callouts, switchboards, commercial fit-outs, EV chargers. Upfront pricing, lifetime workmanship guarantee." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          volt: {
+            blue:    '#1FA9FF',
+            blueDk:  '#0B8FE0',
+            amber:   '#F59E0B',
+            amberDk: '#D97706',
+            ink:     '#06090F',
+          }
+        },
+        fontFamily: {
+          sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        },
+        boxShadow: {
+          'volt': '0 0 0 1px rgba(31,169,255,0.35), 0 12px 40px -10px rgba(31,169,255,0.55)',
+          'voltLg': '0 0 0 1px rgba(31,169,255,0.45), 0 20px 60px -10px rgba(31,169,255,0.65)',
+        }
+      }
+    }
+  }
+</script>
+
+<style>
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-feature-settings: 'ss01','cv11','tnum';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    background: #06090F;
+  }
+  .display-tight { letter-spacing: -0.028em; }
+  .caps-track    { letter-spacing: 0.08em; }
+  .micro-track   { letter-spacing: 0.04em; }
+
+  /* Subtle grid pattern used on dark sections */
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 56px 56px;
+    background-position: -1px -1px;
+  }
+  /* Glow pulse for live indicator */
+  @keyframes voltPulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(245,158,11,0.6); }
+    50%      { opacity: 0.85; box-shadow: 0 0 0 6px rgba(245,158,11,0); }
+  }
+  .live-dot { animation: voltPulse 1.8s ease-in-out infinite; }
+
+  /* Hero bg image with dark gradient overlay */
+  .hero-img {
+    background-image:
+      linear-gradient(180deg, rgba(6,9,15,0.85) 0%, rgba(6,9,15,0.55) 40%, rgba(6,9,15,0.95) 100%),
+      linear-gradient(90deg, rgba(6,9,15,0.85) 0%, rgba(6,9,15,0.25) 60%),
+      url('https://images.unsplash.com/photo-1565608438257-fac3c27beb36?auto=format&fit=crop&w=2000&q=80');
+    background-size: cover;
+    background-position: center;
+  }
+  .why-img {
+    background-image: url('https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=1200&q=80');
+    background-size: cover;
+    background-position: center;
+  }
+
+  /* Card hover micro-interactions */
+  .svc-card { transition: transform 220ms cubic-bezier(.2,.7,.2,1), border-color 220ms ease, box-shadow 220ms ease; }
+  .svc-card:hover { transform: translateY(-3px); border-color: rgb(31 169 255 / .6); box-shadow: 0 12px 40px -16px rgba(31,169,255,0.5); }
+  .svc-card:hover .svc-arrow { transform: translateX(4px); color: #1FA9FF; }
+  .svc-arrow { transition: transform 220ms ease, color 220ms ease; }
+
+  /* Subtle radial glow for hero/cta dark sections */
+  .glow-bg {
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(31,169,255,0.18), transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(31,169,255,0.10), transparent 55%),
+      #06090F;
+  }
+  .glow-cta {
+    background:
+      radial-gradient(circle at 50% 50%, rgba(31,169,255,0.25), transparent 65%),
+      #0B1220;
+  }
+
+  /* Sticky nav background */
+  .nav-blur { backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%); }
+
+  /* Glowing CTA button */
+  .btn-glow {
+    box-shadow:
+      0 0 0 1px rgba(31,169,255,0.6),
+      0 10px 30px -10px rgba(31,169,255,0.7),
+      inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .btn-glow:hover { box-shadow: 0 0 0 1px rgba(31,169,255,0.8), 0 16px 44px -10px rgba(31,169,255,0.85), inset 0 1px 0 rgba(255,255,255,0.3); }
+</style>
+</head>
+
+<body class="bg-volt-ink text-slate-100 antialiased">
+
+<!-- ============================================================
+     1. TOP TRUST STRIP
+     ============================================================ -->
+<div class="bg-black/95 border-b border-white/5 text-[12px]">
+  <div class="max-w-7xl mx-auto px-5 py-2 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-5 text-slate-300 micro-track">
+      <span class="hidden sm:inline-flex items-center gap-2">
+        <span class="live-dot w-1.5 h-1.5 rounded-full bg-volt-amber"></span>
+        <span class="text-volt-amber font-semibold caps-track text-[11px]">24/7 EMERGENCY</span>
+        <span class="text-slate-400">·  on-call now</span>
+      </span>
+      <span class="hidden md:inline-flex items-center gap-2">
+        <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-12V5l-8-3-8 3v5c0 8 8 12 8 12z"/></svg>
+        <span>Fully Licensed &amp; Insured</span>
+      </span>
+      <span class="inline-flex items-center gap-2">
+        <span class="font-mono text-[11px] text-slate-400">REC</span>
+        <span class="text-slate-200">#21438</span>
+      </span>
+    </div>
+    <div class="flex items-center gap-5 text-slate-300">
+      <a href="tel:+61399000123" class="hidden sm:inline-flex items-center gap-1.5 hover:text-white transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+        <span class="font-medium">(03) 9900 0123</span>
+      </a>
+      <span class="text-slate-500">Melbourne · Geelong · Mornington</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     2. STICKY MAIN NAVBAR
+     ============================================================ -->
+<header class="sticky top-0 z-50 bg-volt-ink/85 nav-blur border-b border-white/8">
+  <div class="max-w-7xl mx-auto px-5 h-[68px] flex items-center justify-between gap-6">
+
+    <!-- Logo -->
+    <a href="#" class="flex items-center gap-2.5 shrink-0">
+      <span class="relative w-9 h-9 rounded-lg bg-gradient-to-br from-volt-blue to-volt-blueDk grid place-items-center shadow-volt">
+        <!-- lightning bolt -->
+        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+        <span class="absolute -inset-px rounded-lg ring-1 ring-white/15"></span>
+      </span>
+      <span class="font-extrabold text-[20px] tracking-tight text-white">Prime<span class="text-volt-blue">Volt</span></span>
+    </a>
+
+    <!-- Nav links -->
+    <nav class="hidden lg:flex items-center gap-8 text-[14px] text-slate-300 font-medium">
+      <a href="#services" class="hover:text-white transition">Services</a>
+      <a href="#" class="hover:text-white transition">Residential</a>
+      <a href="#" class="hover:text-white transition">Commercial</a>
+      <a href="#why" class="hover:text-white transition">About</a>
+      <a href="#cta" class="hover:text-white transition">Contact</a>
+    </nav>
+
+    <!-- Right -->
+    <div class="flex items-center gap-3">
+      <a href="tel:+61399000123" class="hidden md:inline-flex items-center gap-2 text-slate-200 hover:text-white text-[13.5px] font-medium">
+        <svg class="w-4 h-4 text-volt-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+        <span class="font-mono text-[13px]">(03) 9900 0123</span>
+      </a>
+      <a href="#cta" class="inline-flex items-center gap-2 bg-volt-blue hover:bg-volt-blueDk text-white text-[13.5px] font-semibold px-4 py-2.5 rounded-md btn-glow transition">
+        Request a Quote
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+      <button class="lg:hidden text-slate-200 p-1.5" aria-label="Open menu">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============================================================
+     3. HERO
+     ============================================================ -->
+<section class="relative overflow-hidden">
+  <div class="hero-img absolute inset-0"></div>
+  <div class="absolute inset-0 grid-bg opacity-40"></div>
+
+  <div class="relative max-w-7xl mx-auto px-5 pt-20 pb-24 lg:pt-28 lg:pb-32">
+
+    <!-- Eyebrow -->
+    <div class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 backdrop-blur">
+      <span class="live-dot w-1.5 h-1.5 rounded-full bg-volt-amber"></span>
+      <span class="text-[11px] caps-track font-semibold text-slate-200">A-GRADE ELECTRICIANS · MELBOURNE METRO</span>
+    </div>
+
+    <!-- H1 -->
+    <h1 class="display-tight mt-7 max-w-4xl text-white font-extrabold leading-[0.98] text-[clamp(44px,7.2vw,92px)]">
+      Prime Volt Electrical.<br>
+      <span class="text-slate-300/95">Safe. Reliable.</span> <span class="text-volt-blue">On time.</span>
+    </h1>
+
+    <!-- Sub -->
+    <p class="mt-7 max-w-2xl text-[17px] sm:text-[19px] leading-[1.55] text-slate-300">
+      From emergency fault-finding to complete commercial fit-outs, our licensed A-grade electricians bring precision power to your door — <span class="text-white font-medium">24 hours a day, 365 days a year.</span>
+    </p>
+
+    <!-- CTAs -->
+    <div class="mt-9 flex flex-wrap items-center gap-4">
+      <a href="tel:+61399000123" class="inline-flex items-center gap-2.5 bg-volt-blue hover:bg-volt-blueDk text-white font-semibold text-[15px] px-6 py-3.5 rounded-md btn-glow transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+        Call Prime Volt Now
+      </a>
+      <a href="#services" class="inline-flex items-center gap-2 text-white font-semibold text-[15px] px-5 py-3.5 rounded-md border border-white/25 hover:border-white/50 hover:bg-white/5 transition">
+        View Our Services
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+      <div class="hidden sm:flex items-center gap-1.5 text-slate-400 text-[13px] pl-2">
+        <svg class="w-4 h-4 text-volt-blue" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+        <span><span class="text-white font-medium">4.9</span> · 480+ Google reviews</span>
+      </div>
+    </div>
+
+    <!-- Frosted-glass trust row -->
+    <div class="relative mt-16 lg:mt-24">
+      <div class="rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl">
+        <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/10">
+
+          <div class="flex items-start gap-4 p-5 sm:p-6">
+            <span class="shrink-0 w-10 h-10 rounded-lg bg-volt-blue/15 border border-volt-blue/30 grid place-items-center">
+              <svg class="w-5 h-5 text-volt-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M5 8h11a3 3 0 010 6H8a3 3 0 010 6h11"/></svg>
+            </span>
+            <div>
+              <div class="text-[15px] font-semibold text-white">Upfront, Fixed Pricing</div>
+              <div class="text-[13px] text-slate-400 mt-0.5">Quoted before we start. No callout fee.</div>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4 p-5 sm:p-6">
+            <span class="shrink-0 w-10 h-10 rounded-lg bg-volt-blue/15 border border-volt-blue/30 grid place-items-center">
+              <svg class="w-5 h-5 text-volt-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+            </span>
+            <div>
+              <div class="text-[15px] font-semibold text-white">Lifetime Workmanship</div>
+              <div class="text-[13px] text-slate-400 mt-0.5">Guaranteed for as long as you own the property.</div>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4 p-5 sm:p-6">
+            <span class="shrink-0 w-10 h-10 rounded-lg bg-volt-amber/15 border border-volt-amber/40 grid place-items-center">
+              <svg class="w-5 h-5 text-volt-amber" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+            </span>
+            <div>
+              <div class="text-[15px] font-semibold text-white">Rapid Response · Avg <span class="font-mono">37 min</span></div>
+              <div class="text-[13px] text-slate-400 mt-0.5">Across Melbourne metro, day or night.</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ============================================================
+     4. SERVICES GRID
+     ============================================================ -->
+<section id="services" class="bg-slate-50 text-slate-900">
+  <div class="max-w-7xl mx-auto px-5 py-20 lg:py-28">
+
+    <!-- Header -->
+    <div class="max-w-2xl">
+      <div class="text-[11px] font-semibold caps-track text-volt-blueDk">— PRIME VOLT SERVICES</div>
+      <h2 class="mt-3 display-tight text-[clamp(34px,4.2vw,52px)] font-extrabold leading-[1.05] text-slate-950">
+        Specialised electrical work, end to end.
+      </h2>
+      <p class="mt-5 text-[17px] text-slate-600 leading-relaxed max-w-xl">
+        Six core service lines — from a single faulty downlight to a 1,200&nbsp;m² commercial fit-out. Every job priced upfront, signed off to AS/NZS&nbsp;3000, and backed for life.
+      </p>
+    </div>
+
+    <!-- Cards -->
+    <div class="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+      <!-- Residential -->
+      <a href="#" class="svc-card group block bg-white border border-slate-200 rounded-xl p-7">
+        <span class="w-11 h-11 rounded-lg bg-slate-900 text-volt-blue grid place-items-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+        </span>
+        <h3 class="mt-5 font-bold text-[19px] text-slate-950">Residential Electrical</h3>
+        <p class="mt-2 text-[14.5px] text-slate-600 leading-relaxed">Renovations, GPO &amp; ceiling fan installs, smoke alarms, surge protection. Tidy, on time, and quoted up-front.</p>
+        <span class="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-slate-900">
+          Learn more <span class="svc-arrow inline-block">→</span>
+        </span>
+      </a>
+
+      <!-- Commercial -->
+      <a href="#" class="svc-card group block bg-white border border-slate-200 rounded-xl p-7">
+        <span class="w-11 h-11 rounded-lg bg-slate-900 text-volt-blue grid place-items-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 9h2M9 13h2M13 9h2M13 13h2M9 17h6"/></svg>
+        </span>
+        <h3 class="mt-5 font-bold text-[19px] text-slate-950">Commercial Electrical</h3>
+        <p class="mt-2 text-[14.5px] text-slate-600 leading-relaxed">Office fit-outs, retail, hospitality, and industrial. Phased work that keeps your business trading.</p>
+        <span class="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-slate-900">
+          Learn more <span class="svc-arrow inline-block">→</span>
+        </span>
+      </a>
+
+      <!-- Emergency -->
+      <a href="#" class="svc-card group block bg-white border-2 border-volt-amber/40 rounded-xl p-7 relative">
+        <span class="absolute top-5 right-5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-volt-amber/15 text-volt-amberDk text-[10.5px] font-bold caps-track">
+          <span class="live-dot w-1.5 h-1.5 rounded-full bg-volt-amber"></span> LIVE
+        </span>
+        <span class="w-11 h-11 rounded-lg bg-volt-amber text-white grid place-items-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+        </span>
+        <h3 class="mt-5 font-bold text-[19px] text-slate-950">Emergency 24/7</h3>
+        <p class="mt-2 text-[14.5px] text-slate-600 leading-relaxed">Lost power, sparking outlet, tripped main switch. We answer the phone — at 2 a.m. on a Sunday.</p>
+        <span class="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-slate-900">
+          Call now <span class="svc-arrow inline-block">→</span>
+        </span>
+      </a>
+
+      <!-- Switchboard -->
+      <a href="#" class="svc-card group block bg-white border border-slate-200 rounded-xl p-7">
+        <span class="w-11 h-11 rounded-lg bg-slate-900 text-volt-blue grid place-items-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h8"/></svg>
+        </span>
+        <h3 class="mt-5 font-bold text-[19px] text-slate-950">Switchboard Upgrades</h3>
+        <p class="mt-2 text-[14.5px] text-slate-600 leading-relaxed">Replace ageing ceramic fuses with RCBO-protected boards. Code-compliant in a single day.</p>
+        <span class="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-slate-900">
+          Learn more <span class="svc-arrow inline-block">→</span>
+        </span>
+      </a>
+
+      <!-- Lighting -->
+      <a href="#" class="svc-card group block bg-white border border-slate-200 rounded-xl p-7">
+        <span class="w-11 h-11 rounded-lg bg-slate-900 text-volt-blue grid place-items-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 00-4 12.7c.7.6 1 1.5 1 2.3v1h6v-1c0-.8.3-1.7 1-2.3A7 7 0 0012 2z"/></svg>
+        </span>
+        <h3 class="mt-5 font-bold text-[19px] text-slate-950">Lighting Design</h3>
+        <p class="mt-2 text-[14.5px] text-slate-600 leading-relaxed">Architectural plans, layered LED, dimming, and smart control. Real lumen maths — not guesswork.</p>
+        <span class="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-slate-900">
+          Learn more <span class="svc-arrow inline-block">→</span>
+        </span>
+      </a>
+
+      <!-- EV -->
+      <a href="#" class="svc-card group block bg-white border border-slate-200 rounded-xl p-7">
+        <span class="w-11 h-11 rounded-lg bg-slate-900 text-volt-blue grid place-items-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 7V3H5v14h9v-4"/><path d="M14 10h4l2 2v5a2 2 0 01-2 2h-1"/><circle cx="8" cy="19" r="2"/></svg>
+        </span>
+        <h3 class="mt-5 font-bold text-[19px] text-slate-950">EV Charger Installation</h3>
+        <p class="mt-2 text-[14.5px] text-slate-600 leading-relaxed">Tesla, Wallbox, Ocular. Load calculations, dedicated circuit, ChargeHQ-ready — done properly the first time.</p>
+        <span class="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-slate-900">
+          Learn more <span class="svc-arrow inline-block">→</span>
+        </span>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     5. WHY CHOOSE US
+     ============================================================ -->
+<section id="why" class="bg-white text-slate-900">
+  <div class="max-w-7xl mx-auto px-5 py-20 lg:py-28">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+
+      <!-- Visual -->
+      <div class="lg:col-span-6 relative">
+        <div class="absolute -top-6 -left-6 w-40 h-40 -z-0" aria-hidden="true">
+          <svg class="w-full h-full text-slate-200" viewBox="0 0 40 40">
+            <defs>
+              <pattern id="dots" x="0" y="0" width="6" height="6" patternUnits="userSpaceOnUse">
+                <circle cx="1" cy="1" r="1" fill="currentColor"/>
+              </pattern>
+            </defs>
+            <rect width="40" height="40" fill="url(#dots)"/>
+          </svg>
+        </div>
+        <div class="relative rounded-2xl overflow-hidden aspect-[4/5] shadow-xl ring-1 ring-slate-900/5">
+          <div class="why-img absolute inset-0"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent"></div>
+          <!-- floating stat card -->
+          <div class="absolute bottom-5 left-5 right-5 sm:right-auto bg-white/95 backdrop-blur rounded-xl p-4 shadow-lg flex items-center gap-4">
+            <div class="w-11 h-11 rounded-lg bg-slate-900 text-volt-blue grid place-items-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            </div>
+            <div>
+              <div class="font-mono text-[22px] font-bold leading-none text-slate-950">14<span class="text-slate-400">/</span>yrs</div>
+              <div class="text-[12px] text-slate-500 mt-1">Servicing Melbourne since 2011</div>
+            </div>
+          </div>
+        </div>
+        <!-- corner accent -->
+        <div class="hidden md:block absolute -bottom-6 -right-4 w-32 h-32 rounded-2xl bg-volt-blue/10 border border-volt-blue/30 -z-10"></div>
+      </div>
+
+      <!-- Content -->
+      <div class="lg:col-span-6">
+        <div class="text-[11px] font-semibold caps-track text-volt-blueDk">— THE PRIME VOLT DIFFERENCE</div>
+        <h2 class="mt-3 display-tight text-[clamp(32px,4vw,48px)] font-extrabold leading-[1.05] text-slate-950">
+          Why Prime Volt is the trusted choice for over <span class="text-volt-blue">4,200</span> Melbourne homes &amp; businesses.
+        </h2>
+        <p class="mt-5 text-[16.5px] text-slate-600 leading-relaxed">
+          We're not the cheapest, and we wouldn't want to be. Every job is run by an A-grade electrician with real workmanship insurance — not a subcontracted apprentice with a phone holster.
+        </p>
+
+        <ul class="mt-8 space-y-5">
+          <li class="flex gap-4">
+            <span class="shrink-0 w-7 h-7 rounded-full bg-volt-blue/10 border border-volt-blue/40 grid place-items-center mt-0.5">
+              <svg class="w-3.5 h-3.5 text-volt-blueDk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
+            </span>
+            <div>
+              <div class="font-semibold text-slate-950 text-[16px]">Fully Licensed A-Grade Electricians</div>
+              <div class="text-[14.5px] text-slate-600 mt-0.5">Every tech holds a current Victorian REC and minimum 8&nbsp;years on the tools.</div>
+            </div>
+          </li>
+          <li class="flex gap-4">
+            <span class="shrink-0 w-7 h-7 rounded-full bg-volt-blue/10 border border-volt-blue/40 grid place-items-center mt-0.5">
+              <svg class="w-3.5 h-3.5 text-volt-blueDk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
+            </span>
+            <div>
+              <div class="font-semibold text-slate-950 text-[16px]">Strict Compliance with AS/NZS&nbsp;3000</div>
+              <div class="text-[14.5px] text-slate-600 mt-0.5">Certificate of Electrical Safety issued on every job — no shortcuts, ever.</div>
+            </div>
+          </li>
+          <li class="flex gap-4">
+            <span class="shrink-0 w-7 h-7 rounded-full bg-volt-blue/10 border border-volt-blue/40 grid place-items-center mt-0.5">
+              <svg class="w-3.5 h-3.5 text-volt-blueDk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
+            </span>
+            <div>
+              <div class="font-semibold text-slate-950 text-[16px]">No Hidden Costs or Surprise Bills</div>
+              <div class="text-[14.5px] text-slate-600 mt-0.5">Fixed quote in writing before we lift a tool. If we missed something, that's on us.</div>
+            </div>
+          </li>
+          <li class="flex gap-4">
+            <span class="shrink-0 w-7 h-7 rounded-full bg-volt-blue/10 border border-volt-blue/40 grid place-items-center mt-0.5">
+              <svg class="w-3.5 h-3.5 text-volt-blueDk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
+            </span>
+            <div>
+              <div class="font-semibold text-slate-950 text-[16px]">Clean, Respectful, and Professional</div>
+              <div class="text-[14.5px] text-slate-600 mt-0.5">Drop-sheets down. Boots off. Worksite cleaner than when we found it.</div>
+            </div>
+          </li>
+        </ul>
+
+        <div class="mt-9 flex flex-wrap items-center gap-5">
+          <a href="#cta" class="inline-flex items-center gap-2 bg-slate-950 text-white hover:bg-slate-800 font-semibold text-[14.5px] px-5 py-3 rounded-md transition">
+            Get your fixed quote
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+          <div class="text-[13px] text-slate-500">or call <a href="tel:+61399000123" class="font-mono text-slate-900 underline decoration-volt-blue/60 underline-offset-4">(03) 9900 0123</a></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     6. TESTIMONIALS
+     ============================================================ -->
+<section class="relative bg-volt-ink text-white overflow-hidden">
+  <div class="absolute inset-0 grid-bg opacity-50"></div>
+  <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-volt-blue/10 blur-3xl rounded-full"></div>
+
+  <div class="relative max-w-7xl mx-auto px-5 py-20 lg:py-28">
+
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <div class="max-w-xl">
+        <div class="text-[11px] font-semibold caps-track text-volt-blue">— FROM OUR CUSTOMERS</div>
+        <h2 class="mt-3 display-tight text-[clamp(32px,4vw,48px)] font-extrabold leading-[1.05]">
+          Sparks fly. Reviews don't lie.
+        </h2>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="flex gap-0.5 text-volt-amber">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+        </div>
+        <div class="text-[14px] text-slate-300">
+          <span class="font-mono text-white font-bold">4.9</span> / 5 · <span class="text-slate-400">480+ Google reviews</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-5">
+
+      <!-- T1 -->
+      <article class="bg-white/[0.04] border border-white/10 backdrop-blur-xl rounded-2xl p-7 flex flex-col">
+        <div class="flex gap-0.5 text-volt-amber">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+        </div>
+        <p class="mt-5 text-[16px] text-slate-100 leading-[1.55]">
+          "Our entire downstairs went dark at 11 p.m. on a Saturday. Sam from Prime Volt was at our door in 28&nbsp;minutes, traced the fault to a melted neutral, and had us running again before midnight. Floors were spotless."
+        </p>
+        <div class="mt-6 pt-5 border-t border-white/10 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 grid place-items-center text-[13px] font-bold text-slate-200">SM</div>
+          <div>
+            <div class="font-semibold text-white text-[14px]">Sarah M.</div>
+            <div class="text-[12.5px] text-slate-400">Hawthorn East · Emergency callout</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- T2 -->
+      <article class="bg-white/[0.04] border border-white/10 backdrop-blur-xl rounded-2xl p-7 flex flex-col">
+        <div class="flex gap-0.5 text-volt-amber">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+        </div>
+        <p class="mt-5 text-[16px] text-slate-100 leading-[1.55]">
+          "We had Prime Volt do the entire switchboard upgrade + EV charger for our new build. Quoted to the dollar, finished the day they said they would, and the cable run inside the board is genuinely beautiful. Rare."
+        </p>
+        <div class="mt-6 pt-5 border-t border-white/10 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 grid place-items-center text-[13px] font-bold text-slate-200">DK</div>
+          <div>
+            <div class="font-semibold text-white text-[14px]">Daniel K.</div>
+            <div class="text-[12.5px] text-slate-400">Brighton · Switchboard + EV install</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- T3 -->
+      <article class="bg-white/[0.04] border border-white/10 backdrop-blur-xl rounded-2xl p-7 flex flex-col">
+        <div class="flex gap-0.5 text-volt-amber">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.568L24 9.75l-6 5.847L19.336 24 12 19.897 4.664 24 6 15.597 0 9.75l8.332-1.595z"/></svg>
+        </div>
+        <p class="mt-5 text-[16px] text-slate-100 leading-[1.55]">
+          "Used Prime Volt for a 740&nbsp;m² café fit-out — phased the work over three nights so we didn't lose a single trading day. Crew was tidy, the LED scheme they specced looks incredible, and the bill matched the quote exactly."
+        </p>
+        <div class="mt-6 pt-5 border-t border-white/10 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 grid place-items-center text-[13px] font-bold text-slate-200">AT</div>
+          <div>
+            <div class="font-semibold text-white text-[14px]">Amelia T.</div>
+            <div class="text-[12.5px] text-slate-400">Fitzroy · Commercial fit-out</div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ============================================================
+     7. SERVICE AREA + FINAL CTA
+     ============================================================ -->
+<section id="cta" class="relative glow-cta text-white overflow-hidden">
+  <div class="absolute inset-0 grid-bg opacity-30"></div>
+
+  <div class="relative max-w-4xl mx-auto px-5 py-24 lg:py-32 text-center">
+    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur">
+      <svg class="w-3.5 h-3.5 text-volt-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span class="text-[11px] caps-track font-semibold text-slate-200">SERVICING GREATER MELBOURNE</span>
+    </div>
+
+    <h2 class="display-tight mt-7 font-extrabold leading-[1.02] text-[clamp(38px,5.6vw,68px)]">
+      Don't compromise on <span class="text-volt-blue">electrical safety</span>.
+    </h2>
+
+    <p class="mt-6 text-[18px] text-slate-300 leading-[1.55] max-w-2xl mx-auto">
+      From Werribee to Frankston, Sunbury to Lilydale — book a Prime Volt inspection or emergency repair today and have a licensed A-grade electrician at your door within the hour.
+    </p>
+
+    <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
+      <a href="tel:+61399000123" class="group inline-flex items-center gap-2.5 bg-volt-blue hover:bg-volt-blueDk text-white font-semibold text-[16px] px-7 py-4 rounded-md btn-glow transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+        Call (03) 9900 0123
+      </a>
+      <a href="#" class="inline-flex items-center gap-2 text-white font-semibold text-[16px] px-6 py-4 rounded-md border border-white/25 hover:border-white/50 hover:bg-white/5 transition">
+        Book Online
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <!-- Service area chips -->
+    <div class="mt-12 flex flex-wrap justify-center gap-2 max-w-2xl mx-auto">
+      <span class="px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[12.5px] text-slate-300">Melbourne CBD</span>
+      <span class="px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[12.5px] text-slate-300">Inner East</span>
+      <span class="px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[12.5px] text-slate-300">Bayside</span>
+      <span class="px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[12.5px] text-slate-300">Northern Suburbs</span>
+      <span class="px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[12.5px] text-slate-300">Western Suburbs</span>
+      <span class="px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[12.5px] text-slate-300">Mornington Peninsula</span>
+      <span class="px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[12.5px] text-slate-300">Geelong</span>
+      <span class="px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[12.5px] text-slate-300">Yarra Valley</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     8. FOOTER
+     ============================================================ -->
+<footer class="bg-black text-slate-300">
+  <div class="max-w-7xl mx-auto px-5 pt-20 pb-10">
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+
+      <!-- Brand -->
+      <div class="lg:col-span-4">
+        <a href="#" class="flex items-center gap-2.5">
+          <span class="relative w-9 h-9 rounded-lg bg-gradient-to-br from-volt-blue to-volt-blueDk grid place-items-center shadow-volt">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+          </span>
+          <span class="font-extrabold text-[20px] tracking-tight text-white">Prime<span class="text-volt-blue">Volt</span></span>
+        </a>
+        <p class="mt-5 text-[14px] text-slate-400 leading-relaxed max-w-sm">
+          Precision power for Melbourne homes and businesses since 2011. A-grade electricians, licensed, insured, and answering the phone — even at 3 a.m.
+        </p>
+        <div class="mt-6 inline-flex items-center gap-3 px-3.5 py-2.5 rounded-md bg-white/[0.04] border border-white/10">
+          <span class="font-mono text-[11px] caps-track text-slate-500">REC</span>
+          <span class="font-mono text-[14px] text-white font-semibold">#21438</span>
+          <span class="w-px h-4 bg-white/15"></span>
+          <span class="text-[12px] text-slate-400">VIC Licensed</span>
+        </div>
+      </div>
+
+      <!-- Quick links -->
+      <div class="lg:col-span-2">
+        <div class="text-[11px] font-semibold caps-track text-slate-500">Quick Links</div>
+        <ul class="mt-5 space-y-3 text-[14px]">
+          <li><a href="#" class="hover:text-white transition">About Prime Volt</a></li>
+          <li><a href="#" class="hover:text-white transition">Service Areas</a></li>
+          <li><a href="#" class="hover:text-white transition">Reviews</a></li>
+          <li><a href="#" class="hover:text-white transition">Careers</a></li>
+          <li><a href="#" class="hover:text-white transition">Blog</a></li>
+        </ul>
+      </div>
+
+      <!-- Services -->
+      <div class="lg:col-span-3">
+        <div class="text-[11px] font-semibold caps-track text-slate-500">Services</div>
+        <ul class="mt-5 space-y-3 text-[14px]">
+          <li><a href="#" class="hover:text-white transition">Residential Electrical</a></li>
+          <li><a href="#" class="hover:text-white transition">Commercial Fit-outs</a></li>
+          <li><a href="#" class="hover:text-white transition">24/7 Emergency Callouts</a></li>
+          <li><a href="#" class="hover:text-white transition">Switchboard Upgrades</a></li>
+          <li><a href="#" class="hover:text-white transition">Lighting Design &amp; LED</a></li>
+          <li><a href="#" class="hover:text-white transition">EV Charger Installation</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact -->
+      <div class="lg:col-span-3">
+        <div class="text-[11px] font-semibold caps-track text-slate-500">Get in Touch</div>
+        <ul class="mt-5 space-y-4 text-[14px]">
+          <li class="flex items-start gap-3">
+            <svg class="w-4 h-4 mt-0.5 text-volt-blue shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+            <a href="tel:+61399000123" class="font-mono text-white hover:text-volt-blue transition">(03) 9900 0123</a>
+          </li>
+          <li class="flex items-start gap-3">
+            <svg class="w-4 h-4 mt-0.5 text-volt-blue shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <a href="mailto:hello@primevolt.com.au" class="hover:text-white transition">hello@primevolt.com.au</a>
+          </li>
+          <li class="flex items-start gap-3">
+            <svg class="w-4 h-4 mt-0.5 text-volt-blue shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span class="text-slate-400">Unit 4, 218 Burwood Rd<br>Hawthorn VIC 3122</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <svg class="w-4 h-4 mt-0.5 text-volt-amber shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+            <div>
+              <div class="text-white text-[13.5px] font-semibold">Open 24 hours</div>
+              <div class="text-slate-400 text-[12.5px]">7 days a week · including public holidays</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Bottom legal bar -->
+    <div class="mt-16 pt-7 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[12.5px] text-slate-500">
+      <div>© 2026 Prime Volt Electrical Pty Ltd. ABN 49 218 446 901. All rights reserved.</div>
+      <div class="flex items-center gap-5">
+        <a href="#" class="hover:text-white transition">Privacy Policy</a>
+        <a href="#" class="hover:text-white transition">Terms of Service</a>
+        <a href="#" class="hover:text-white transition">Sitemap</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
